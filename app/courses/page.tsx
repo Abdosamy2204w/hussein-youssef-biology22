@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import SiteHeader from "@/app/components/SiteHeader";
 
 type Course = { id: string; title: string; description: string | null; grade: number };
 type Lesson = { id: string; title: string; description: string | null; video_url: string | null };
@@ -41,10 +42,10 @@ export default function CoursesPage() {
   async function logout() { await createSupabaseBrowserClient().auth.signOut(); window.location.href="/"; }
 
   return <main className="page-shell dashboard">
-    <header className="topbar"><a className="brand" href="/">حسين يوسف <span>منصة الأحياء</span></a><nav><span>أهلاً {userName}</span><a href="/courses">كورساتي</a><a href="/quizzes">الاختبارات</a><a href="/assignments">الواجبات</a>{staff && <a href="/teacher">لوحة المدرس</a>}<button className="logout" onClick={logout}>خروج</button></nav></header>
+    <SiteHeader section="مساحتي التعليمية" />
     <section className="section"><p className="eyebrow">مساحتك التعليمية</p><h1>أهلاً {userName}</h1><p className="muted">من هنا تقدر تتابع الكورسات والاختبارات والواجبات الخاصة بصفك الدراسي.</p><div className="reference-shortcuts" style={{margin:"24px 0"}}><a className="reference-shortcut" href="/courses"><span className="shortcut-icon green">▶</span><b>كورساتي</b><small>الدروس والفيديوهات المنشورة</small></a><a className="reference-shortcut" href="/quizzes"><span className="shortcut-icon blue">▤</span><b>الاختبارات</b><small>حل الاختبارات وشاهد نتيجتك</small></a><a className="reference-shortcut" href="/assignments"><span className="shortcut-icon gold">✓</span><b>الواجبات</b><small>أرسل إجاباتك وتابع التصحيح</small></a></div><h2>كورسات الأحياء</h2><p className="muted">اختار الكورس لعرض الدروس المنشورة.</p>
       {status && <p className="notice">{status}</p>}
-      <div className="grade-grid">{courses.map(course=><article className="grade-card" key={course.id}><span className="course-tag">الصف {course.grade} الثانوي</span><h3>{course.title}</h3><p>{course.description}</p><button className="primary-button" onClick={()=>showLessons(course.id)}>عرض الدروس</button></article>)}</div>
+      <div className="grade-grid course-stack">{courses.map((course,index)=><article className={`grade-card course-stack-card ${index===0?"course-front": "course-back"}`} key={course.id}><span className="course-tag">الصف {course.grade} الثانوي</span><h3>{course.title}</h3><p>{course.description}</p><button className="primary-button" onClick={()=>showLessons(course.id)}>عرض الدروس</button></article>)}</div>
       {selected && <section className="lesson-panel"><h2>الدروس</h2>{lessons.length===0?<p>لا توجد دروس منشورة في هذا الكورس حتى الآن.</p>:lessons.map(lesson=><article className="lesson-row" key={lesson.id}><h3>{lesson.title}</h3><p>{lesson.description}</p>{lesson.video_url && <a href={lesson.video_url} target="_blank" rel="noreferrer">مشاهدة الدرس</a>}</article>)}</section>}
     </section>
   </main>;
