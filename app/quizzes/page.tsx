@@ -2,6 +2,7 @@
 
 import { useEffect,useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import SiteHeader from "@/app/components/SiteHeader";
 
 type Quiz={id:string;title:string;description:string|null;duration_minutes:number|null;course_id:string|null};
 type Question={id:string;question_text:string;options:string[];points:number};
@@ -56,7 +57,7 @@ export default function QuizzesPage(){
   await load();setBusy(false);
  }
  return <main className="page-shell dashboard">
-  <header className="topbar"><a className="brand" href="/">حسين يوسف <span>الاختبارات</span></a><nav><a href="/courses">الكورسات</a><a href="/assignments">الواجبات</a><a href="/">الرئيسية</a></nav></header>
+  <SiteHeader section="الاختبارات" />
   <section className="section"><p className="eyebrow">تدريب وقياس مستوى</p><h1>اختباراتك</h1>
    {message&&<p className="notice" role="status">{message}</p>}
    {lastScore!==null&&<article className="grade-card"><h2>نتيجتك: {lastScore}%</h2><p>{lastScore>=85?"ممتاز! استمر في التقدم.":lastScore>=60?"أداء جيد، راجع النقاط التي تحتاج إلى تدريب.":"راجع الدروس وحاول مرة أخرى عند إتاحة اختبار جديد."}</p></article>}
