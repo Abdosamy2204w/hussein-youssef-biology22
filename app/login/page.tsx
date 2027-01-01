@@ -18,14 +18,12 @@ export default function LoginPage() {
     try {
       const supabase = createSupabaseBrowserClient();
       if (mode === "signup") {
-        const { data, error } = await supabase.auth.signUp({ email, password });
+        const { error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { data: { full_name: name, grade } }
+        });
         if (error) throw error;
-        if (data.user) {
-          const { error: profileError } = await supabase.from("profiles").insert({
-            id: data.user.id, full_name: name, grade: Number(grade), role: "student"
-          });
-          if (profileError) throw profileError;
-        }
         setMessage("تم إنشاء الحساب. لو تأكيد البريد مفعّل، افتح رسالة التأكيد ثم سجّل الدخول.");
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
