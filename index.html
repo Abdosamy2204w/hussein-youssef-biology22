@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#087f5b"><title>حسين يوسف | منصة الأحياء</title>
+<style>
+:root{--green:#087f5b;--deep:#07543f;--mint:#e8f6ef;--ink:#17352b;--muted:#708078;--line:#e5eee9;--bg:#f7faf8}
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}button{font:inherit;cursor:pointer}.layout{min-height:100vh;display:grid;grid-template-columns:250px 1fr}.side{background:#fff;border-left:1px solid var(--line);padding:26px 18px;position:sticky;top:0;height:100vh}.brand{display:flex;align-items:center;gap:11px;padding:0 8px 30px}.logo{width:43px;height:43px;border-radius:14px;background:var(--green);color:white;display:grid;place-items:center;font-size:22px;font-weight:bold}.brand strong{display:block;font-size:16px}.brand small{color:var(--muted)}.nav-label{font-size:11px;color:#9aa9a1;padding:12px}.nav button{display:flex;width:100%;gap:12px;align-items:center;border:0;background:transparent;color:#52665c;text-align:right;padding:13px 14px;border-radius:12px;margin:3px 0}.nav button.active,.nav button:hover{background:var(--mint);color:var(--green);font-weight:bold}.main{padding:28px 38px;max-width:1500px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}.eyebrow{color:var(--green);font-size:13px;font-weight:bold}.top h1{font-size:25px;margin:7px 0}.user{background:white;border:1px solid var(--line);padding:9px 14px;border-radius:30px;color:#52665c}.hero{background:linear-gradient(115deg,#07543f,#0a966c);color:white;border-radius:22px;padding:30px;display:flex;justify-content:space-between;align-items:center;gap:20px;overflow:hidden}.hero h2{font-size:26px;margin:8px 0}.hero p{color:#d9f4e7;margin:0 0 20px}.hero .cta{background:white;color:var(--deep);border:0;border-radius:10px;padding:11px 18px;font-weight:bold}.hero-art{font-size:82px;opacity:.9;padding:0 22px}.section-head{display:flex;justify-content:space-between;align-items:center;margin:30px 0 15px}.section-head h3{margin:0;font-size:19px}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{background:white;border:1px solid var(--line);border-radius:17px;padding:19px}.course-icon{width:45px;height:45px;border-radius:13px;background:var(--mint);display:grid;place-items:center;font-size:23px;margin-bottom:14px}.card h4{margin:0 0 8px}.card p{color:var(--muted);font-size:13px;line-height:1.7;margin:0 0 15px}.tag{display:inline-block;background:#f0f7f3;color:var(--green);padding:6px 9px;border-radius:8px;font-size:11px}.progress{height:6px;background:#edf2ef;border-radius:9px;margin:13px 0 7px;overflow:hidden}.progress span{display:block;height:100%;background:var(--green);border-radius:9px}.card button{border:1px solid #cfe5d9;background:white;color:var(--green);padding:9px 12px;border-radius:9px;font-weight:bold}.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.quick .card{display:flex;align-items:center;gap:13px}.quick b{display:block;font-size:19px}.quick small{color:var(--muted)}.view{display:none}.view.active{display:block}.empty{background:white;border:1px dashed #cbded2;border-radius:16px;padding:30px;text-align:center;color:var(--muted)}footer{text-align:center;color:#9aa9a1;font-size:12px;padding:32px 0 10px}
+@media(max-width:850px){.layout{display:block}.side{height:auto;position:static;padding:12px 14px;border-left:0;border-bottom:1px solid var(--line)}.brand{padding:0 5px 10px}.nav{display:flex;overflow:auto;gap:5px}.nav-label{display:none}.nav button{white-space:nowrap;width:auto;padding:10px}.main{padding:20px 15px}.grid{grid-template-columns:1fr 1fr}.hero-art{font-size:55px}.quick{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.hero{padding:23px}.hero h2{font-size:21px}.hero-art{display:none}.top h1{font-size:21px}.quick{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="side">
+ <div class="brand"><div class="logo">ح</div><div><strong>حسين يوسف</strong><small>منصة الأحياء</small></div></div>
+ <div class="nav-label">القائمة الرئيسية</div>
+ <nav class="nav">
+  <button class="active" data-view="home">⌂ الرئيسية</button><button data-view="courses">▣ الكورسات</button><button data-view="tests">✎ الاختبارات</button><button data-view="tasks">☷ الواجبات</button><button data-view="teacher">⚙ لوحة المدرس</button>
+ </nav>
+</aside>
+<main class="main">
+ <header class="top"><div><div class="eyebrow">منصة حسين يوسف التعليمية</div><h1 id="pageTitle">أهلاً بيك في منصة الأحياء</h1></div><div class="user">👤 طالب</div></header>
+ <section class="view active" id="home">
+  <div class="hero"><div><div class="eyebrow" style="color:#b9f0d5">ابدأ رحلتك التعليمية</div><h2>افهم الأحياء.. مش بس احفظها</h2><p>شرح مبسط، متابعة منظمة، واختبارات تساعدك تراجع باستمرار.</p><button class="cta" onclick="showView('courses')">استكشف الكورسات ←</button></div><div class="hero-art">🧬</div></div>
+  <div class="section-head"><h3>نظرة سريعة</h3><span class="muted">رحلتك التعليمية</span></div>
+  <div class="quick"><div class="card"><div class="course-icon">📚</div><div><b>3</b><small>صفوف دراسية</small></div></div><div class="card"><div class="course-icon">🎥</div><div><b>قريباً</b><small>دروس الفيديو</small></div></div><div class="card"><div class="course-icon">📝</div><div><b>قريباً</b><small>الاختبارات</small></div></div></div>
+  <div class="section-head"><h3>اختار صفك الدراسي</h3></div>
+  <div class="grid">
+   <article class="card"><div class="course-icon">🔬</div><h4>الصف الأول الثانوي</h4><p>محتوى الأحياء للصف الأول الثانوي.</p><span class="tag">الصف الأول</span></article>
+   <article class="card"><div class="course-icon">🧫</div><h4>الصف الثاني الثانوي</h4><p>محتوى الأحياء للصف الثاني الثانوي.</p><span class="tag">الصف الثاني</span></article>
+   <article class="card"><div class="course-icon">🧬</div><h4>الصف الثالث الثانوي</h4><p>محتوى الأحياء للصف الثالث الثانوي.</p><span class="tag">الصف الثالث</span></article>
+  </div>
+ </section>
+ <section class="view" id="courses"><div class="section-head"><h3>الكورسات التعليمية</h3><span class="muted">المحتوى حسب الصف الدراسي</span></div><div class="grid"><article class="card"><div class="course-icon">🔬</div><h4>أحياء أولى ثانوي</h4><p>سيتم إضافة الدروس والمحاضرات هنا.</p><span class="tag">قريباً</span></article><article class="card"><div class="course-icon">🧫</div><h4>أحياء تانية ثانوي</h4><p>سيتم إضافة الدروس والمحاضرات هنا.</p><span class="tag">قريباً</span></article><article class="card"><div class="course-icon">🧬</div><h4>أحياء تالتة ثانوي</h4><p>سيتم إضافة الدروس والمحاضرات هنا.</p><span class="tag">قريباً</span></article></div></section>
+ <section class="view" id="tests"><div class="section-head"><h3>الاختبارات</h3></div><div class="empty">📝<h3>الاختبارات هتظهر هنا</h3><p>لسه مفيش اختبارات مضافة.</p></div></section>
+ <section class="view" id="tasks"><div class="section-head"><h3>الواجبات</h3></div><div class="empty">📋<h3>واجباتك هتظهر هنا</h3><p>لسه مفيش واجبات مضافة.</p></div></section>
+ <section class="view" id="teacher"><div class="section-head"><h3>لوحة المدرس</h3></div><div class="empty">🔐<h3>لوحة إدارة المحتوى</h3><p>تسجيل دخول المدرس وإدارة الكورسات والاختبارات والواجبات هيتفعلوا بعد ربط قاعدة البيانات.</p></div></section>
+ <footer>© 2027 حسين يوسف – منصة الأحياء التعليمية</footer>
+</main>
+</div>
+<script>
+const titles={home:"أهلاً بيك في منصة الأحياء",courses:"الكورسات التعليمية",tests:"الاختبارات",tasks:"الواجبات",teacher:"لوحة المدرس"};
+function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));document.getElementById('pageTitle').textContent=titles[id]||titles.home;}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+</script>
+</body></html>
