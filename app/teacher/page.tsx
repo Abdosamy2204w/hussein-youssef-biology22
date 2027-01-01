@@ -71,6 +71,37 @@ export default function TeacherPage() {
     })();
   },[]);
 
+
+  async function seedDemoCourses(){
+    setMessage("جاري تجهيز الكورسات التجريبية...");
+    const {data:{user}}=await db.auth.getUser();
+    if(!user){setMessage("سجّل الدخول أولاً.");return;}
+    const samples=[
+      {title:"أساسيات علم الأحياء والخلية",grade:1,description:"مدخل تفاعلي إلى علم الأحياء، تركيب الخلية ووظائف العضيات.",lessons:[["مقدمة في علم الأحياء","ما علم الأحياء؟ وما خصائص الكائنات الحية؟"],["تركيب الخلية","جولة مبسطة داخل الخلية ومكوناتها."]]},
+      {title:"الوراثة وانتقال الصفات",grade:2,description:"افهم الجينات والكروموسومات وقواعد انتقال الصفات الوراثية.",lessons:[["مفاهيم الوراثة الأساسية","الجين والصفة والكروموسوم."],["قوانين مندل","تطبيقات مبسطة على انتقال الصفات."]]},
+      {title:"مراجعة الأحياء الشاملة",grade:3,description:"مراجعة منظمة للمفاهيم الأساسية والتدريب على أسئلة المنهج.",lessons:[["تنظيم أجهزة جسم الإنسان","نظرة عامة على تكامل أجهزة الجسم."],["التدريب على أسئلة الأحياء","استراتيجيات فهم السؤال وتحليل الاختيارات."]]}
+    ];
+    let created=0;
+    for(const sample of samples){
+      const {data:existing}=await db.from("courses").select("id").eq("title",sample.title).eq("grade",sample.grade).limit(1);
+      let courseId=existing?.[0]?.id;
+      if(!courseId){
+        const {data,error}=await db.from("courses").insert({title:sample.title,description:sample.description,grade:sample.grade,created_by:user.id,published:true}).select("id").single();
+        if(error||!data){setMessage("تعذر إنشاء الكورس التجريبي: "+(error?.message||"خطأ غير معروف"));return;}
+        courseId=data.id;created++;
+      }
+      for(let i=0;i<sample.lessons.length;i++){
+        const [title,description]=sample.lessons[i];
+        const {data:found}=await db.from("lessons").select("id").eq("course_id",courseId).eq("title",title).limit(1);
+        if(!found?.length){
+          const {error}=await db.from("lessons").insert({course_id:courseId,title,description,published:true,sort_order:i+1});
+          if(error){setMessage("تم إنشاء بعض المحتوى، لكن تعذر إضافة درس: "+error.message);await refresh();return;}
+        }
+      }
+    }
+    await refresh();setMessage(created?"تم تجهيز 3 كورسات تجريبية مع 6 دروس منشورة.":"الكورسات التجريبية موجودة بالفعل وتم تحديث القائمة.");
+  }
+
   async function createCourse(e:FormEvent){
     e.preventDefault();setMessage("جاري إنشاء الكورس...");
     const {data:{user}}=await db.auth.getUser();
@@ -136,7 +167,7 @@ export default function TeacherPage() {
       <p className="muted">أنشئ المحتوى كمسودة، راجعه، ثم انشره ليظهر للطلاب.</p>
       {message&&<p className="notice" role="status">{message}</p>}
       <div className="grade-grid">
-        <article className="grade-card"><h2>الكورسات ({courses.length})</h2><form className="auth-form teacher-form" onSubmit={createCourse}>
+        <article className="grade-card"><h2>الكورسات ({courses.length})</h2><button type="button" className="primary-button" onClick={seedDemoCourses}>إضافة كورسات تجريبية جاهزة</button><form className="auth-form teacher-form" onSubmit={createCourse}>
           <label>اسم الكورس<input required value={courseTitle} onChange={e=>setCourseTitle(e.target.value)} /></label>
           <label>وصف الكورس<textarea value={courseDescription} onChange={e=>setCourseDescription(e.target.value)} /></label>
           <label>الصف الدراسي<select value={grade} onChange={e=>setGrade(e.target.value)}><option value="1">الأول الثانوي</option><option value="2">الثاني الثانوي</option><option value="3">الثالث الثانوي</option></select></label>
