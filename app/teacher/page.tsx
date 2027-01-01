@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import SiteHeader from "@/app/components/SiteHeader";
 
 type Course = { id: string; title: string; grade: number; published: boolean };
 type Quiz = { id: string; title: string; published: boolean };
@@ -129,7 +130,7 @@ export default function TeacherPage() {
 
   if(loading || !allowed)return <main className="auth-wrap"><section className="auth-card"><a href="/">الرئيسية</a><h1>لوحة المدرس</h1><p>{message}</p></section></main>;
   return <main className="page-shell dashboard">
-    <header className="topbar"><a className="brand" href="/">حسين يوسف <span>إدارة المنصة</span></a><nav><a href="/courses">معاينة المنصة</a><a href="/assignments">الواجبات</a><a href="/quizzes">الاختبارات</a></nav></header>
+    <SiteHeader section="إدارة المنصة" />
     <section className="section">
       <p className="eyebrow">لوحة تحكم المدرس</p><h1>إدارة المحتوى التعليمي</h1>
       <p className="muted">أنشئ المحتوى كمسودة، راجعه، ثم انشره ليظهر للطلاب.</p>
