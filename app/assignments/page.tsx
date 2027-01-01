@@ -11,7 +11,8 @@ export default function AssignmentsPage(){
  const [items,setItems]=useState<Assignment[]>([]);
  const [answers,setAnswers]=useState<Record<string,string>>({});
  const [submissions,setSubmissions]=useState<Submission[]>([]);
- const [message,setMessage]=useState("جاري تحميل الواجبات...");\n const [busyId,setBusyId]=useState("");
+ const [message,setMessage]=useState("جاري تحميل الواجبات...");
+ const [busyId,setBusyId]=useState("");
  const load=useCallback(async()=>{
   const {data:{user},error:authError}=await db.auth.getUser();
   if(authError){setMessage("تعذر التحقق من تسجيل الدخول: "+authError.message);return;}
