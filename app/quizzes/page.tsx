@@ -30,8 +30,31 @@ export default function QuizzesPage() {
       return;
     }
 
+    const { data: profile, error: profileError } = await db.from("profiles").select("grade,role").eq("id", user.id).maybeSingle();
+    if (profileError) {
+      setMessage("تعذر تحميل بيانات الصف الدراسي: " + profileError.message);
+      return;
+    }
+
+    let quizQuery = db.from("quizzes").select("id,title,description,duration_minutes,course_id").eq("published", true).order("created_at", { ascending: false });
+    if (profile?.role !== "admin" && profile?.role !== "teacher") {
+      if (profile?.grade) {
+        const { data: courseRows, error: courseError } = await db.from("courses").select("id").eq("grade", profile.grade).eq("published", true);
+        if (courseError) {
+          setMessage("تعذر تحديد كورسات صفك الدراسي: " + courseError.message);
+          return;
+        }
+        const courseIds = (courseRows || []).map(course => course.id);
+        quizQuery = courseIds.length
+          ? quizQuery.or(`course_id.is.null,course_id.in.(${courseIds.join(",")})`)
+          : quizQuery.is("course_id", null);
+      } else {
+        quizQuery = quizQuery.is("course_id", null);
+      }
+    }
+
     const [quizResult, attemptResult] = await Promise.all([
-      db.from("quizzes").select("id,title,description,duration_minutes,course_id").eq("published", true).order("created_at", { ascending: false }),
+      quizQuery,
       db.from("quiz_attempts").select("id,quiz_id,score,submitted_at").eq("student_id", user.id).order("created_at", { ascending: false }).limit(50)
     ]);
 
