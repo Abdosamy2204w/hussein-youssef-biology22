@@ -97,8 +97,7 @@ export default function TeacherPage() {
   }
   async function addQuestion(e:FormEvent){
     e.preventDefault();
-    const opts=optionsText.split("
-").map(x=>x.trim()).filter(Boolean);
+    const opts=optionsText.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
     if(opts.length<2||opts.length>10){setMessage("اكتب من اختيارين إلى عشرة اختيارات، كل اختيار في سطر.");return;}
     const correct=Number(correctOption);
     if(correct<0||correct>=opts.length){setMessage("حدد رقم إجابة صحيحة موجود ضمن الاختيارات.");return;}
@@ -109,6 +108,10 @@ export default function TeacherPage() {
     setQuestionText("");setOptionsText("");setCorrectOption("0");setMessage("تمت إضافة السؤال ومفتاح إجابته.");
   }
   async function togglePublish(table:"courses"|"lessons"|"assignments"|"quizzes",id:string,published:boolean){
+    if(table==="quizzes" && !published){
+      const {count,error:countError}=await db.from("quiz_questions").select("id",{count:"exact",head:true}).eq("quiz_id",id);
+      if(countError || !count){setMessage("أضف سؤالاً واحداً على الأقل قبل نشر الاختبار.");return;}
+    }
     const {error}=await db.from(table).update({published:!published}).eq("id",id);
     if(error){setMessage("تعذر تغيير حالة النشر: "+error.message);return;}
     await refresh();setMessage(published?"تم إلغاء النشر.":"تم النشر بنجاح.");
