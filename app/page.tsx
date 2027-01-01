@@ -1,3 +1,5 @@
+import ReferenceAuthActions from "@/app/components/ReferenceAuthActions";
+
 const grades = [
   { title: "الصف الأول الثانوي", detail: "ابدأ رحلتك في فهم أساسيات الأحياء", icon: "🧬", href: "/courses?grade=1" },
   { title: "الصف الثاني الثانوي", detail: "تابع الدروس والاختبارات الخاصة بصفك", icon: "🔬", href: "/courses?grade=2" },
@@ -26,10 +28,7 @@ export default function HomePage() {
           <a href="/assignments">الواجبات</a>
           <a href="#about">عن المنصة</a>
         </nav>
-        <div className="reference-auth">
-          <a className="outline-pill" href="/login?mode=signup">إنشاء حساب</a>
-          <a className="solid-pill" href="/login">تسجيل الدخول</a>
-        </div>
+        <ReferenceAuthActions />
       </header>
 
       <div className="reference-layout">
@@ -42,7 +41,7 @@ export default function HomePage() {
           <a href="/courses">▣ <span>كورساتي</span></a>
           <a href="/quizzes">▤ <span>الاختبارات</span></a>
           <a href="/assignments">✓ <span>الواجبات</span></a>
-          <a href="/login">▣ <span>حساب الطالب</span></a>
+          <a href="/courses">▣ <span>مساحتي التعليمية</span></a>
           <div className="sidebar-motto"><span>🧬</span><b>معًا نحو النجاح</b><small>خطوة بخطوة حتى التفوق</small></div>
         </aside>
 
