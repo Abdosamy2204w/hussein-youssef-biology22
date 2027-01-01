@@ -64,7 +64,7 @@ export default function LoginPage() {
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        window.location.href = "/courses";
+        window.location.href = "/";
       }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "حصل خطأ، حاول مرة أخرى.");
