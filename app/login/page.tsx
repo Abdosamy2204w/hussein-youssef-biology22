@@ -9,15 +9,7 @@ export default function LoginPage() {
   const [mode, setMode] = useState<Mode>("login");
   const [step, setStep] = useState(1);
   const [name, setName] = useState("");
-  const [studentPhone, setStudentPhone] = useState("");
-  const [parentPhone, setParentPhone] = useState("");
-  const [school, setSchool] = useState("");
-  const [guardianJob, setGuardianJob] = useState("");
-  const [governorate, setGovernorate] = useState("السويس");
   const [grade, setGrade] = useState("1");
-  const [track, setTrack] = useState("علمي علوم");
-  const [religion, setReligion] = useState("التربية الدينية الإسلامية");
-  const [gender, setGender] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -26,49 +18,80 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("mode") === "signup") setMode("signup");
+    if (new URLSearchParams(window.location.search).get("mode") === "signup") {
+      setMode("signup");
+    }
   }, []);
 
   function changeMode(next: Mode) {
-    setMode(next); setStep(1); setMessage("");
+    setMode(next);
+    setStep(1);
+    setMessage("");
+    setPassword("");
+    setConfirmPassword("");
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
-    if (mode === "signup" && step === 1) { setStep(2); return; }
+
+    if (mode === "signup" && step === 1) {
+      if (!name.trim()) {
+        setMessage("اكتب اسمك بالكامل للمتابعة.");
+        return;
+      }
+      setStep(2);
+      return;
+    }
+
     if (mode === "signup" && password !== confirmPassword) {
-      setMessage("كلمتا المرور غير متطابقتين."); return;
+      setMessage("كلمتا المرور غير متطابقتين.");
+      return;
     }
     if (mode === "signup" && !accepted) {
-      setMessage("يرجى الموافقة على الشروط والأحكام للمتابعة."); return;
+      setMessage("يرجى الموافقة على شروط استخدام المنصة للمتابعة.");
+      return;
     }
+
     setBusy(true);
     try {
       const supabase = createSupabaseBrowserClient();
       if (mode === "signup") {
-        const { error } = await supabase.auth.signUp({
-          email,
+        const { data, error } = await supabase.auth.signUp({
+          email: email.trim().toLowerCase(),
           password,
           options: {
             emailRedirectTo: `${window.location.origin}/login?confirmed=1`,
-            data: {
-              full_name: name, grade, student_phone: studentPhone,
-              parent_phone: parentPhone, school, guardian_job: guardianJob,
-              governorate, track, religion, gender
-            }
+            data: { full_name: name.trim(), grade: Number(grade) }
           }
         });
         if (error) throw error;
-        setMessage("تم إرسال طلب إنشاء الحساب. إذا كان تأكيد البريد مفعّلًا، افتح رسالة التأكيد ثم سجّل الدخول.");
+
+        if (data.session) {
+          window.location.replace("/");
+          return;
+        }
+        setMessage("تم إنشاء طلب الحساب. افتح رسالة تأكيد البريد الإلكتروني، ثم ارجع وسجّل الدخول.");
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await supabase.auth.signInWithPassword({
+          email: email.trim().toLowerCase(),
+          password
+        });
         if (error) throw error;
-        window.location.href = "/";
+        window.location.replace("/");
+        return;
       }
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "حصل خطأ، حاول مرة أخرى.");
-    } finally { setBusy(false); }
+      const raw = error instanceof Error ? error.message : "";
+      const friendly = raw.toLowerCase().includes("invalid login credentials")
+        ? "البريد الإلكتروني أو كلمة المرور غير صحيحة."
+        : raw.toLowerCase().includes("email not confirmed")
+          ? "أكد بريدك الإلكتروني من الرسالة التي وصلتك أولاً."
+          : raw || "حدث خطأ غير متوقع. حاول مرة أخرى.";
+      setMessage(friendly);
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -77,52 +100,71 @@ export default function LoginPage() {
         <a href="/" className="register-back">الرجوع للرئيسية</a>
         <a href="/" className="register-brand"><span className="register-mark">❧</span><span>حسين يوسف للأحياء<small>معًا نحو التفوق والتميز</small></span></a>
       </div>
+
       <section className="register-card">
-        {mode === "signup" && <div className="register-progress">
-          <span>{step === 1 ? "60%" : "90%"}</span>
-          <div className="progress-track"><i style={{ width: step === 1 ? "60%" : "90%" }} /></div>
-          <small>{step === 1 ? "الخطوة الثانية" : "الخطوة الأخيرة"}</small>
-        </div>}
+        {mode === "signup" && (
+          <div className="register-progress">
+            <span>{step === 1 ? "50%" : "100%"}</span>
+            <div className="progress-track"><i style={{ width: step === 1 ? "50%" : "100%" }} /></div>
+            <small>{step === 1 ? "بيانات الطالب" : "بيانات الحساب"}</small>
+          </div>
+        )}
+
         <div className="register-heading">
           <div className="register-logo">🧬 <b>منصة الأحياء</b></div>
-          <h1>{mode === "login" ? "تسجيل الدخول" : "طلب إنشاء حساب"}</h1>
-          <p>{mode === "login" ? "أدخل بياناتك لمتابعة دروسك وكورساتك." : "أدخل بياناتك بشكل صحيح حتى نتمكن من مراجعة طلبك وتفعيل حسابك."}</p>
+          <h1>{mode === "login" ? "تسجيل الدخول" : "إنشاء حساب طالب"}</h1>
+          <p>{mode === "login" ? "أدخل بياناتك لمتابعة دروسك وكورساتك." : "بيانات أساسية لإنشاء حسابك والوصول إلى محتوى صفك الدراسي."}</p>
           <div className="register-switch">
-            {mode === "login" ? <>ليس لديك حساب؟ <button type="button" onClick={() => changeMode("signup")}>إنشاء حساب جديد</button></> : <>يوجد لديك حساب بالفعل؟ <button type="button" onClick={() => changeMode("login")}>ادخل إلى حسابك الآن!</button></>}
+            {mode === "login" ? <>ليس لديك حساب؟ <button type="button" onClick={() => changeMode("signup")}>إنشاء حساب جديد</button></> : <>لديك حساب بالفعل؟ <button type="button" onClick={() => changeMode("login")}>تسجيل الدخول</button></>}
           </div>
         </div>
 
         <form className="register-form" onSubmit={submit}>
-          {mode === "signup" && step === 1 && <>
+          {mode === "signup" && step === 1 && (
             <div className="register-grid">
-              <label>رقم هاتف الطالب<input type="tel" required value={studentPhone} onChange={e=>setStudentPhone(e.target.value)} placeholder="01xxxxxxxxx" /></label>
-              <label>رقم هاتف ولي الأمر<input type="tel" required value={parentPhone} onChange={e=>setParentPhone(e.target.value)} placeholder="01xxxxxxxxx" /></label>
-              <label>اسم الطالب بالكامل<input required value={name} onChange={e=>setName(e.target.value)} placeholder="الاسم رباعي" /></label>
-              <label>اسم المدرسة<input required value={school} onChange={e=>setSchool(e.target.value)} placeholder="اسم المدرسة" /></label>
-              <label>مهنة ولي الأمر<input required value={guardianJob} onChange={e=>setGuardianJob(e.target.value)} placeholder="مهنة ولي الأمر" /></label>
-              <label>المحافظة<select value={governorate} onChange={e=>setGovernorate(e.target.value)}><option>السويس</option><option>القاهرة</option><option>الجيزة</option><option>الإسماعيلية</option><option>بورسعيد</option><option>جنوب سيناء</option><option>شمال سيناء</option><option>أخرى</option></select></label>
-              <label>الصف الدراسي<select value={grade} onChange={e=>setGrade(e.target.value)}><option value="1">الأول الثانوي</option><option value="2">الثاني الثانوي</option><option value="3">الثالث الثانوي</option></select></label>
-              <label>الشعبة<select value={track} onChange={e=>setTrack(e.target.value)}><option>علمي علوم</option><option>علمي رياضة</option><option>أدبي</option><option>عام</option></select></label>
+              <label className="wide-field">اسم الطالب بالكامل
+                <input required autoComplete="name" value={name} onChange={event => setName(event.target.value)} placeholder="اكتب اسمك بالكامل" />
+              </label>
+              <label className="wide-field">الصف الدراسي
+                <select value={grade} onChange={event => setGrade(event.target.value)}>
+                  <option value="1">الأول الثانوي</option>
+                  <option value="2">الثاني الثانوي</option>
+                  <option value="3">الثالث الثانوي</option>
+                </select>
+              </label>
             </div>
-          </>}
-          {mode === "signup" && step === 2 && <>
-            <div className="register-grid">
-              <label className="wide-field">المادة الدينية<select value={religion} onChange={e=>setReligion(e.target.value)}><option>التربية الدينية الإسلامية</option><option>التربية الدينية المسيحية</option></select></label>
-              <label className="wide-field">النوع<select required value={gender} onChange={e=>setGender(e.target.value)}><option value="">اختر النوع</option><option>ذكر</option><option>أنثى</option></select></label>
-              <label className="wide-field">البريد الإلكتروني<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="البريد الإلكتروني" /></label>
-              <label>كلمة المرور<input type="password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="كلمة المرور" /></label>
-              <label>تأكيد كلمة المرور<input type="password" minLength={8} required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="تأكيد كلمة المرور" /></label>
-            </div>
-            <label className="register-terms"><input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)} /> <span>أوافق على الشروط والأحكام واتفاقية استخدام الكورسات في منصة حسين يوسف للأحياء.</span></label>
-          </>}
-          {mode === "login" && <>
-            <label className="wide-field">البريد الإلكتروني<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="البريد الإلكتروني" /></label>
-            <label className="wide-field">كلمة المرور<input type="password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="كلمة المرور" /></label>
-          </>}
-          {message && <p className="notice" role="status">{message}</p>}
+          )}
+
+          {(mode === "login" || (mode === "signup" && step === 2)) && (
+            <>
+              <label className="wide-field">البريد الإلكتروني
+                <input type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} placeholder="البريد الإلكتروني" />
+              </label>
+              <label className="wide-field">كلمة المرور
+                <input type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={8} required value={password} onChange={event => setPassword(event.target.value)} placeholder="٨ أحرف على الأقل" />
+              </label>
+              {mode === "signup" && (
+                <>
+                  <label className="wide-field">تأكيد كلمة المرور
+                    <input type="password" autoComplete="new-password" minLength={8} required value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} placeholder="أعد كتابة كلمة المرور" />
+                  </label>
+                  <label className="register-terms">
+                    <input type="checkbox" checked={accepted} onChange={event => setAccepted(event.target.checked)} />
+                    <span>أوافق على شروط استخدام منصة حسين يوسف للأحياء.</span>
+                  </label>
+                </>
+              )}
+            </>
+          )}
+
+          {message && <p className="notice" role="alert">{message}</p>}
           <div className="register-actions">
-            {mode === "signup" && step === 2 && <button type="button" className="register-prev" onClick={()=>{setStep(1);setMessage("");}}>السابق</button>}
-            <button className="register-submit" disabled={busy}>{busy ? "جاري التنفيذ..." : mode === "login" ? "دخول" : step === 1 ? "التالي" : "طلب إنشاء حساب !"}</button>
+            {mode === "signup" && step === 2 && (
+              <button type="button" className="register-prev" disabled={busy} onClick={() => { setStep(1); setMessage(""); }}>السابق</button>
+            )}
+            <button className="register-submit" disabled={busy}>
+              {busy ? "جاري التنفيذ..." : mode === "login" ? "دخول" : step === 1 ? "التالي" : "إنشاء الحساب"}
+            </button>
           </div>
         </form>
       </section>
