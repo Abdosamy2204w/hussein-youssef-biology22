@@ -5,7 +5,8 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 type Course = { id: string; title: string; grade: number; published: boolean };
 type Quiz = { id: string; title: string; published: boolean };
-type Assignment = { id: string; title: string; published: boolean };\ntype Lesson = { id: string; title: string; course_id: string; published: boolean };
+type Assignment = { id: string; title: string; published: boolean };
+type Lesson = { id: string; title: string; course_id: string; published: boolean };
 
 export default function TeacherPage() {
   const [allowed,setAllowed] = useState(false);
@@ -14,7 +15,8 @@ export default function TeacherPage() {
   const [courses,setCourses] = useState<Course[]>([]);
   const [selectedCourse,setSelectedCourse] = useState("");
   const [quizzes,setQuizzes] = useState<Quiz[]>([]);
-  const [assignments,setAssignments] = useState<Assignment[]>([]);\n  const [lessons,setLessons] = useState<Lesson[]>([]);
+  const [assignments,setAssignments] = useState<Assignment[]>([]);
+  const [lessons,setLessons] = useState<Lesson[]>([]);
   const [submissions,setSubmissions] = useState<any[]>([]);
 
   const [courseTitle,setCourseTitle] = useState("");
@@ -41,12 +43,14 @@ export default function TeacherPage() {
       db.from("courses").select("id,title,grade,published").order("created_at",{ascending:false}),
       db.from("quizzes").select("id,title,published").order("created_at",{ascending:false}),
       db.from("assignments").select("id,title,published").order("created_at",{ascending:false}),
-      db.from("submissions").select("id,assignment_id,student_id,answer_text,submitted_at,grade,feedback").order("submitted_at",{ascending:false}).limit(100)
+      db.from("submissions").select("id,assignment_id,student_id,answer_text,submitted_at,grade,feedback").order("submitted_at",{ascending:false}).limit(100),
+      db.from("lessons").select("id,title,course_id,published").order("created_at",{ascending:false})
     ]);
     if(c.error) setMessage("تعذر تحميل الكورسات: "+c.error.message);
     setCourses(c.data||[]);
     setQuizzes(q.data||[]);
     setAssignments(a.data||[]);
+    setLessons(l.data||[]);
     setSubmissions(s.data||[]);
     if(!selectedCourse && c.data?.[0]) setSelectedCourse(c.data[0].id);
   }
@@ -93,7 +97,8 @@ export default function TeacherPage() {
   }
   async function addQuestion(e:FormEvent){
     e.preventDefault();
-    const opts=optionsText.split("\n").map(x=>x.trim()).filter(Boolean);
+    const opts=optionsText.split("
+").map(x=>x.trim()).filter(Boolean);
     if(opts.length<2||opts.length>10){setMessage("اكتب من اختيارين إلى عشرة اختيارات، كل اختيار في سطر.");return;}
     const correct=Number(correctOption);
     if(correct<0||correct>=opts.length){setMessage("حدد رقم إجابة صحيحة موجود ضمن الاختيارات.");return;}
@@ -164,7 +169,8 @@ export default function TeacherPage() {
           {quizzes.map(q=><div className="lesson-row" key={q.id}><b>{q.title}</b><p>{q.published?"منشور":"مسودة"}</p><button className="primary-button" onClick={()=>togglePublish("quizzes",q.id,q.published)}>{q.published?"إلغاء النشر":"نشر الاختبار"}</button></div>)}
         </article>
       </div>
-      <section className="lesson-panel"><h2>الدروس ({lessons.length})</h2>{lessons.length===0?<p>لم تتم إضافة دروس بعد.</p>:lessons.map(l=><article className="lesson-row" key={l.id}><b>{l.title}</b><p>{courses.find(c=>c.id===l.course_id)?.title||"كورس" } · {l.published?"منشور":"مسودة"}</p><button className="primary-button" onClick={()=>togglePublish("lessons",l.id,l.published)}>{l.published?"إلغاء النشر":"نشر الدرس"}</button></article>)}</section>\n      <section className="lesson-panel"><h2>إجابات الطلاب ({submissions.length})</h2>{submissions.length===0?<p>لا توجد إجابات مستلمة حتى الآن.</p>:submissions.map(s=><article className="lesson-row" key={s.id}><p>إجابة الطالب: {s.answer_text}</p><small>{new Date(s.submitted_at).toLocaleString("ar-EG")}</small><p>الدرجة: {s.grade??"لم تُصحح"} {s.feedback&&"· "+s.feedback}</p><button className="primary-button" onClick={()=>gradeSubmission(s.id)}>تصحيح الإجابة</button></article>)}</section>
+      <section className="lesson-panel"><h2>الدروس ({lessons.length})</h2>{lessons.length===0?<p>لم تتم إضافة دروس بعد.</p>:lessons.map(l=><article className="lesson-row" key={l.id}><b>{l.title}</b><p>{courses.find(c=>c.id===l.course_id)?.title||"كورس" } · {l.published?"منشور":"مسودة"}</p><button className="primary-button" onClick={()=>togglePublish("lessons",l.id,l.published)}>{l.published?"إلغاء النشر":"نشر الدرس"}</button></article>)}</section>
+      <section className="lesson-panel"><h2>إجابات الطلاب ({submissions.length})</h2>{submissions.length===0?<p>لا توجد إجابات مستلمة حتى الآن.</p>:submissions.map(s=><article className="lesson-row" key={s.id}><p>إجابة الطالب: {s.answer_text}</p><small>{new Date(s.submitted_at).toLocaleString("ar-EG")}</small><p>الدرجة: {s.grade??"لم تُصحح"} {s.feedback&&"· "+s.feedback}</p><button className="primary-button" onClick={()=>gradeSubmission(s.id)}>تصحيح الإجابة</button></article>)}</section>
     </section>
   </main>;
 }
