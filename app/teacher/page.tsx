@@ -5,7 +5,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 type Course = { id: string; title: string; grade: number; published: boolean };
 type Quiz = { id: string; title: string; published: boolean };
-type Assignment = { id: string; title: string; published: boolean };
+type Assignment = { id: string; title: string; published: boolean };\ntype Lesson = { id: string; title: string; course_id: string; published: boolean };
 
 export default function TeacherPage() {
   const [allowed,setAllowed] = useState(false);
@@ -14,7 +14,7 @@ export default function TeacherPage() {
   const [courses,setCourses] = useState<Course[]>([]);
   const [selectedCourse,setSelectedCourse] = useState("");
   const [quizzes,setQuizzes] = useState<Quiz[]>([]);
-  const [assignments,setAssignments] = useState<Assignment[]>([]);
+  const [assignments,setAssignments] = useState<Assignment[]>([]);\n  const [lessons,setLessons] = useState<Lesson[]>([]);
   const [submissions,setSubmissions] = useState<any[]>([]);
 
   const [courseTitle,setCourseTitle] = useState("");
@@ -37,7 +37,7 @@ export default function TeacherPage() {
   const db = createSupabaseBrowserClient();
 
   async function refresh() {
-    const [c,q,a,s] = await Promise.all([
+    const [c,q,a,s,l] = await Promise.all([
       db.from("courses").select("id,title,grade,published").order("created_at",{ascending:false}),
       db.from("quizzes").select("id,title,published").order("created_at",{ascending:false}),
       db.from("assignments").select("id,title,published").order("created_at",{ascending:false}),
@@ -77,7 +77,7 @@ export default function TeacherPage() {
     e.preventDefault();if(!selectedCourse){setMessage("أنشئ كورساً أولاً.");return;}
     const {error}=await db.from("lessons").insert({course_id:selectedCourse,title:lessonTitle,description:lessonDescription,video_url:videoUrl||null,published:false});
     if(error){setMessage("تعذر حفظ الدرس: "+error.message);return;}
-    setLessonTitle("");setLessonDescription("");setVideoUrl("");setMessage("تم حفظ الدرس كمسودة.");
+    setLessonTitle("");setLessonDescription("");setVideoUrl("");await refresh();setMessage("تم حفظ الدرس كمسودة.");
   }
   async function createAssignment(e:FormEvent){
     e.preventDefault();const {data:{user}}=await db.auth.getUser();
@@ -164,7 +164,7 @@ export default function TeacherPage() {
           {quizzes.map(q=><div className="lesson-row" key={q.id}><b>{q.title}</b><p>{q.published?"منشور":"مسودة"}</p><button className="primary-button" onClick={()=>togglePublish("quizzes",q.id,q.published)}>{q.published?"إلغاء النشر":"نشر الاختبار"}</button></div>)}
         </article>
       </div>
-      <section className="lesson-panel"><h2>إجابات الطلاب ({submissions.length})</h2>{submissions.length===0?<p>لا توجد إجابات مستلمة حتى الآن.</p>:submissions.map(s=><article className="lesson-row" key={s.id}><p>إجابة الطالب: {s.answer_text}</p><small>{new Date(s.submitted_at).toLocaleString("ar-EG")}</small><p>الدرجة: {s.grade??"لم تُصحح"} {s.feedback&&"· "+s.feedback}</p><button className="primary-button" onClick={()=>gradeSubmission(s.id)}>تصحيح الإجابة</button></article>)}</section>
+      <section className="lesson-panel"><h2>الدروس ({lessons.length})</h2>{lessons.length===0?<p>لم تتم إضافة دروس بعد.</p>:lessons.map(l=><article className="lesson-row" key={l.id}><b>{l.title}</b><p>{courses.find(c=>c.id===l.course_id)?.title||"كورس" } · {l.published?"منشور":"مسودة"}</p><button className="primary-button" onClick={()=>togglePublish("lessons",l.id,l.published)}>{l.published?"إلغاء النشر":"نشر الدرس"}</button></article>)}</section>\n      <section className="lesson-panel"><h2>إجابات الطلاب ({submissions.length})</h2>{submissions.length===0?<p>لا توجد إجابات مستلمة حتى الآن.</p>:submissions.map(s=><article className="lesson-row" key={s.id}><p>إجابة الطالب: {s.answer_text}</p><small>{new Date(s.submitted_at).toLocaleString("ar-EG")}</small><p>الدرجة: {s.grade??"لم تُصحح"} {s.feedback&&"· "+s.feedback}</p><button className="primary-button" onClick={()=>gradeSubmission(s.id)}>تصحيح الإجابة</button></article>)}</section>
     </section>
   </main>;
 }
