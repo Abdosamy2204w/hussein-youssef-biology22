@@ -50,11 +50,14 @@ export default function LoginPage() {
         const { error } = await supabase.auth.signUp({
           email,
           password,
-          options: { data: {
-            full_name: name, grade, student_phone: studentPhone,
-            parent_phone: parentPhone, school, guardian_job: guardianJob,
-            governorate, track, religion, gender
-          } }
+          options: {
+            emailRedirectTo: `${window.location.origin}/login?confirmed=1`,
+            data: {
+              full_name: name, grade, student_phone: studentPhone,
+              parent_phone: parentPhone, school, guardian_job: guardianJob,
+              governorate, track, religion, gender
+            }
+          }
         });
         if (error) throw error;
         setMessage("تم إرسال طلب إنشاء الحساب. إذا كان تأكيد البريد مفعّلًا، افتح رسالة التأكيد ثم سجّل الدخول.");
