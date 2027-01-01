@@ -1,4 +1,4 @@
-import ReferenceAuthActions from "@/app/components/ReferenceAuthActions";
+import SiteHeader from "@/app/components/SiteHeader";
 
 const grades = [
   { title: "الصف الأول الثانوي", detail: "ابدأ رحلتك في فهم أساسيات الأحياء", icon: "🧬", href: "/courses?grade=1" },
@@ -15,20 +15,7 @@ const shortcuts = [
 export default function HomePage() {
   return (
     <main className="reference-home" dir="rtl">
-      <header className="reference-header">
-        <a className="reference-brand" href="/">
-          <span className="brand-leaf">❧</span>
-          <span><b>حسين يوسف للأحياء</b><small>معًا نحو التفوق والتميز</small></span>
-        </a>
-        <nav className="reference-nav" aria-label="القائمة الرئيسية">
-          <a className="active" href="/">الرئيسية</a>
-          <a href="/courses">الكورسات</a>
-          <a href="/quizzes">الاختبارات</a>
-          <a href="/assignments">الواجبات</a>
-          <a href="#about">عن المنصة</a>
-        </nav>
-        <ReferenceAuthActions />
-      </header>
+      <SiteHeader section="معًا نحو التفوق والتميز" />
 
       <div className="reference-layout">
         <aside className="reference-sidebar">
