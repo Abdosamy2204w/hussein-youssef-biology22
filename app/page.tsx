@@ -10,7 +10,6 @@ const shortcuts = [
   { title: "الكورسات", description: "شاهد دروسك المنظمة", icon: "▶", href: "/courses", tone: "green" },
   { title: "الاختبارات", description: "اختبر فهمك وتابع نتيجتك", icon: "▤", href: "/quizzes", tone: "blue" },
   { title: "الواجبات", description: "حل واجباتك وأرسل إجاباتك", icon: "✓", href: "/assignments", tone: "gold" },
-  { title: "لوحة المدرس", description: "إدارة محتوى المنصة", icon: "⚙", href: "/teacher", tone: "purple" },
 ];
 
 export default function HomePage() {
