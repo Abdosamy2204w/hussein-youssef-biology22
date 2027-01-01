@@ -98,3 +98,46 @@
 .register-form input:focus,.register-form select:focus{border-color:#159653;box-shadow:0 0 0 3px #15965318}
 .register-submit{background:linear-gradient(135deg,#0a984c,#056c38);box-shadow:0 7px 16px #087d4224}
 @media(max-width:600px){.register-card{padding:22px 16px 25px;border-radius:19px}.register-heading h1{font-size:23px}}
+
+
+/* One consistent design system across home and every workspace page */
+.dashboard{max-width:1600px;padding:0 22px}
+.dashboard .section{max-width:1320px;margin:0 auto}
+.site-topbar,.dashboard .site-topbar,.reference-home .site-topbar{
+ min-height:78px;height:auto;padding:12px 22px!important;display:flex;align-items:center;justify-content:space-between;gap:18px;
+ background:#fff!important;border:1px solid #e3ece6!important;border-radius:0 0 18px 18px!important;box-shadow:0 5px 20px #164b3010;backdrop-filter:blur(14px)
+}
+.site-topbar .brand{font-size:19px;color:#075332;line-height:1.25}
+.site-topbar .brand span{font-size:11px;color:#718078;font-weight:600;margin-top:4px}
+.site-topbar .site-nav{display:flex;align-items:center;justify-content:flex-end;gap:clamp(9px,1.5vw,20px);flex-wrap:wrap}
+.site-topbar .site-nav a{display:inline-flex;align-items:center;min-height:38px;padding:7px 10px;border:0;border-radius:10px;color:#28513a;font-size:13px;font-weight:700;text-decoration:none;transition:background .18s,color .18s}
+.site-topbar .site-nav a:hover{background:#eaf5ef;color:#078344}
+.site-topbar .site-user{font-size:12px;color:#567261;font-weight:700}
+.site-topbar .logout,.dashboard .logout{min-height:38px;padding:8px 15px;border:1px solid #dce8e0;border-radius:10px;background:#fff;color:#176b4b;font:inherit;font-weight:700;cursor:pointer}
+.dashboard .section>h1{font-size:clamp(26px,3vw,36px);line-height:1.3;color:#153c28;margin:8px 0 12px}
+.dashboard .section>h2{font-size:23px;color:#153c28}
+.dashboard .grade-grid{gap:16px}
+.dashboard .grade-card,.dashboard .lesson-panel{background:#fff;border:1px solid #e2ebe5;border-radius:18px;box-shadow:0 6px 22px #164b300b}
+.dashboard .grade-card{padding:22px}
+.dashboard .lesson-panel{padding:22px}
+.dashboard .lesson-row{padding:17px 0;border-bottom:1px solid #edf2ee}
+.dashboard .primary-button,.dashboard button.primary-button,.register-submit{
+ min-height:44px;padding:11px 20px;border:0;border-radius:12px;background:linear-gradient(135deg,#0a984c,#056c38);color:#fff;font:inherit;font-weight:800;box-shadow:0 6px 15px #087d4220;cursor:pointer;transition:transform .18s,box-shadow .18s,filter .18s
+}
+.dashboard .primary-button:hover,.register-submit:hover{transform:translateY(-1px);box-shadow:0 9px 18px #087d4229;filter:saturate(1.08)}
+.dashboard .primary-button:disabled,.register-submit:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.dashboard .logout:hover{background:#f0f7f2}
+.dashboard .auth-form input,.dashboard .auth-form select,.dashboard .auth-form textarea,.dashboard .teacher-form input,.dashboard .teacher-form select,.dashboard .teacher-form textarea{
+ width:100%;max-width:100%;min-height:44px;border:1px solid #dce8df;border-radius:11px;padding:11px 13px;background:#fbfdfb;color:#17352a;font:inherit;outline:none
+}
+.dashboard .auth-form input:focus,.dashboard .auth-form select:focus,.dashboard .auth-form textarea:focus{border-color:#159653;box-shadow:0 0 0 3px #15965318}
+.course-stack-card.course-back,.course-stack-card.course-back:hover{filter:none!important;opacity:1!important;transform:none!important}
+.course-stack-card.course-front{transform:none!important}
+@media(max-width:720px){
+ .dashboard{padding:0 10px}
+ .site-topbar,.dashboard .site-topbar,.reference-home .site-topbar{align-items:flex-start;flex-direction:column;padding:12px!important;gap:8px}
+ .site-topbar .site-nav{width:100%;justify-content:flex-start;gap:5px 8px}
+ .site-topbar .site-nav a{font-size:11px;padding:6px 8px;min-height:34px}
+ .site-topbar .brand{font-size:16px}
+ .dashboard .grade-card,.dashboard .lesson-panel{padding:16px}
+}
