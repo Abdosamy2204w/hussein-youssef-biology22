@@ -71,3 +71,18 @@
 .reference-welcome{font-size:12px;font-weight:700;color:#315c45;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .reference-logout{border:0;cursor:pointer;font-family:inherit}
 @media(max-width:900px){.reference-header{height:auto;min-height:76px;flex-wrap:wrap;padding:14px 16px}.reference-nav{order:3;width:100%;justify-content:center;flex-wrap:wrap}.reference-nav a{padding:10px 0}.reference-layout{grid-template-columns:1fr}.reference-sidebar{min-height:0}.sidebar-motto{margin-top:18px}}
+
+
+/* Unified navigation and layered course shelf */
+.site-topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;backdrop-filter:blur(16px);background:#ffffffed!important;border:1px solid #e0ebe3!important;border-radius:0 0 18px 18px!important;min-height:76px}
+.site-nav{display:flex;align-items:center;justify-content:flex-end;gap:clamp(9px,1.5vw,20px);flex-wrap:wrap}
+.site-nav a{color:#28513a;text-decoration:none;font-weight:700;font-size:13px;padding:9px 0;border-bottom:2px solid transparent}
+.site-nav a:hover{color:#078344;border-color:#078344}
+.site-user{font-size:12px;color:#567261;font-weight:700}
+.course-stack{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.course-stack-card{transition:transform .25s ease,filter .25s ease,opacity .25s ease;min-height:220px}
+.course-stack-card.course-front{position:relative;z-index:3;transform:translateY(-5px) scale(1.015);border:2px solid #078344;box-shadow:0 16px 34px #087d4225}
+.course-stack-card.course-front:before{content:"الأحدث";position:absolute;top:12px;left:12px;background:#087d42;color:white;border-radius:20px;padding:5px 11px;font-size:10px;font-weight:800;z-index:2}
+.course-stack-card.course-back{filter:blur(1.6px) saturate(.72);opacity:.68;transform:scale(.97);box-shadow:0 7px 18px #174b3009}
+.course-stack-card.course-back:hover{filter:blur(0);opacity:1;transform:translateY(-3px) scale(1);z-index:4}
+@media(max-width:900px){.site-topbar{align-items:flex-start;flex-direction:column;padding:12px!important}.site-nav{justify-content:flex-start;gap:8px 15px}.course-stack{grid-template-columns:1fr}.course-stack-card.course-back{filter:blur(1.2px);opacity:.7}.course-stack-card.course-front{transform:none}}
