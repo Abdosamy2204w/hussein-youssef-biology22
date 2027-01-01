@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import SiteHeader from "@/app/components/SiteHeader";
 
@@ -37,7 +37,7 @@ export default function TeacherPage() {
   const [optionsText,setOptionsText] = useState("");
   const [correctOption,setCorrectOption] = useState("0");
 
-  const db = createSupabaseBrowserClient();
+  const db = useMemo(() => createSupabaseBrowserClient(), []);
 
   async function refresh() {
     const [c,q,a,s,l] = await Promise.all([
@@ -47,7 +47,11 @@ export default function TeacherPage() {
       db.from("submissions").select("id,assignment_id,student_id,answer_text,submitted_at,grade,feedback").order("submitted_at",{ascending:false}).limit(100),
       db.from("lessons").select("id,title,course_id,published").order("created_at",{ascending:false})
     ]);
-    if(c.error) setMessage("تعذر تحميل الكورسات: "+c.error.message);
+    const failed = [c, q, a, s, l].find(result => result.error);
+    if (failed?.error) {
+      setMessage("تعذر تحديث بعض بيانات لوحة الإدارة: " + failed.error.message);
+      return;
+    }
     setCourses(c.data||[]);
     setQuizzes(q.data||[]);
     setAssignments(a.data||[]);
@@ -133,7 +137,10 @@ export default function TeacherPage() {
     if(opts.length<2||opts.length>10){setMessage("اكتب من اختيارين إلى عشرة اختيارات، كل اختيار في سطر.");return;}
     const correct=Number(correctOption);
     if(correct<0||correct>=opts.length){setMessage("حدد رقم إجابة صحيحة موجود ضمن الاختيارات.");return;}
-    const {data,error}=await db.from("quiz_questions").insert({quiz_id:activeQuiz,question_text:questionText,options:opts,sort_order:0,points:1}).select("id").single();
+    const {data:lastQuestion,error:lastError}=await db.from("quiz_questions").select("sort_order").eq("quiz_id",activeQuiz).order("sort_order",{ascending:false}).limit(1).maybeSingle();
+    if(lastError){setMessage("تعذر تجهيز ترتيب السؤال: "+lastError.message);return;}
+    const nextOrder=(lastQuestion?.sort_order??-1)+1;
+    const {data,error}=await db.from("quiz_questions").insert({quiz_id:activeQuiz,question_text:questionText,options:opts,sort_order:nextOrder,points:1}).select("id").single();
     if(error||!data){setMessage("تعذر إضافة السؤال: "+(error?.message||"خطأ غير معروف"));return;}
     const key=await db.from("quiz_answer_key").insert({question_id:data.id,correct_option:correct});
     if(key.error){setMessage("أُضيف السؤال لكن تعذر حفظ مفتاح الإجابة: "+key.error.message);return;}
@@ -141,8 +148,12 @@ export default function TeacherPage() {
   }
   async function togglePublish(table:"courses"|"lessons"|"assignments"|"quizzes",id:string,published:boolean){
     if(table==="quizzes" && !published){
-      const {count,error:countError}=await db.from("quiz_questions").select("id",{count:"exact",head:true}).eq("quiz_id",id);
-      if(countError || !count){setMessage("أضف سؤالاً واحداً على الأقل قبل نشر الاختبار.");return;}
+      const {data:questionRows,error:questionError}=await db.from("quiz_questions").select("id").eq("quiz_id",id);
+      if(questionError){setMessage("تعذر التحقق من أسئلة الاختبار: "+questionError.message);return;}
+      if(!questionRows?.length){setMessage("أضف سؤالاً واحداً على الأقل قبل نشر الاختبار.");return;}
+      const {data:keyRows,error:keyError}=await db.from("quiz_answer_key").select("question_id").in("question_id",questionRows.map(row=>row.id));
+      if(keyError){setMessage("تعذر التحقق من مفاتيح الإجابة: "+keyError.message);return;}
+      if((keyRows?.length??0)!==questionRows.length){setMessage("لا يمكن نشر الاختبار قبل إضافة الإجابة الصحيحة لكل سؤال.");return;}
     }
     const {error}=await db.from(table).update({published:!published}).eq("id",id);
     if(error){setMessage("تعذر تغيير حالة النشر: "+error.message);return;}
