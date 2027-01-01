@@ -1,44 +1,36 @@
 # حسين يوسف – منصة الأحياء
 
-واجهة عربية متجاوبة لمنصة الأحياء، مربوطة بمشروع Supabase.
+مشروع منصة تعليمية عربية للمرحلة الثانوية، يجري تطويره باستخدام **Next.js + React + TypeScript** مع **Supabase (PostgreSQL/Auth)**.
 
-## ما يعمل حالياً
-- إنشاء حساب طالب وتسجيل الدخول بالبريد وكلمة المرور عبر Supabase Auth.
-- ملفات الطلاب والصف الدراسي.
-- عرض الكورسات والدروس المنشورة.
-- لوحة مدرس لإضافة الكورسات والدروس والواجبات والاختبارات وأسئلة الاختيار من متعدد.
-- إرسال الواجبات من حساب الطالب.
-- حل الاختبارات وحساب النتيجة من قاعدة البيانات دون كشف مفتاح الإجابات للطالب.
-- صلاحيات قاعدة البيانات مفعّل عليها Row Level Security.
+## التقنيات
+- Next.js App Router و React.
+- TypeScript بوضع strict.
+- CSS responsive وواجهة RTL عربية.
+- Supabase JS و @supabase/ssr للاتصال الآمن من التطبيق.
+- PostgreSQL / SQL لبيانات الطلاب والكورسات والاختبارات.
 
-## مشروع Supabase
+## التشغيل محلياً
+1. ثبّت Node.js إصدار LTS.
+2. نفّذ `npm install`.
+3. انسخ `.env.example` إلى `.env.local` وأدخل بيانات مشروع Supabase العامة.
+4. نفّذ `npm run dev` وافتح `http://localhost:3000`.
+
+## متغيرات البيئة
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` (يمكن استخدام Publishable Key الخاص بالمشروع).
+
+لا تضع أبداً `service_role` أو أي Secret key داخل متغير يبدأ بـ `NEXT_PUBLIC_` أو في GitHub.
+
+## Supabase
 - Project ref: `oysgrlvkhycrnynoulpk`
-- Project URL: `https://oysgrlvkhycrnynoulpk.supabase.co`
-- يستخدم الموقع Publishable key فقط. لا تضع Secret أو service_role key في المتصفح أو GitHub.
+- Dashboard: https://supabase.com/dashboard/project/oysgrlvkhycrnynoulpk
 
-## أول مسؤول للمنصة
-1. أنشئ حساباً من صفحة الموقع وسجّل الدخول مرة واحدة.
-2. افتح Supabase ثم SQL Editor.
-3. استبدل البريد التجريبي ببريد حسابك الذي أنشأته، ثم نفّذ:
-
-```sql
-update public.profiles p
-set role = 'admin'
-from auth.users u
-where u.id = p.id
-  and lower(u.email) = lower('YOUR_LOGIN_EMAIL');
-```
-
-4. سجّل الخروج ثم الدخول مرة أخرى. ستظهر لوحة المدرس.
-5. لا تمنح دور admin إلا لحساب موثوق تملكه.
+## حالة التنفيذ
+- تم تجهيز هيكل Next.js وTypeScript.
+- تم إنشاء الصفحة الرئيسية العربية المتجاوبة.
+- تم تجهيز عميل Supabase للمتصفح وملف مثال لمتغيرات البيئة.
+- لم يتم بعد توصيل كل شاشات تسجيل الدخول والكورسات والاختبارات بلوحة البيانات، ولم يتم التحقق من اكتمال مخطط قاعدة البيانات أو اختباره من مستخدم طالب ومدرس.
+- لا توجد فيديوهات أو أسئلة أو واجبات فعلية مضافة حتى الآن.
 
 ## النشر على Vercel
-الموقع حالياً ملف HTML ثابت، لذلك لا يحتاج Build command:
-1. استورد مستودع `Abdosamy2204w/hussein-youssef-biology22` إلى Vercel.
-2. Framework Preset: Other.
-3. Root Directory: `./`.
-4. اترك Build Command فارغاً وDeploy.
-5. بعد النشر، أضف رابط الموقع إلى Supabase Authentication → URL Configuration كـ Site URL وRedirect URL.
-
-## محتوى المنصة
-قاعدة البيانات والوظائف الأساسية جاهزة، لكن لا توجد دروس فيديو أو أسئلة أو واجبات فعلية مضافة بعد. يضيفها المدرس من لوحة المدرس بعد تفعيل حسابه كمسؤول.
+استورد هذا المستودع إلى Vercel، واختر Next.js، ثم أضف متغيرات البيئة المذكورة أعلاه قبل النشر. ستُبنى نسخة الإنتاج باستخدام `npm run build`.
